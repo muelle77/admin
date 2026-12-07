@@ -3456,6 +3456,8 @@ var M77LOGO = {
   function liveCheck(force) {
     if (document.hidden) return;
     if ((APP === 'personal' || APP === 'admin') && !S.admin) return;
+    // clientes: cada 15 s para no saturar el servidor; cada 5 s mientras muestran su QR o un código en caja
+    ;
     req('cambios', {}, { quiet: true, again: true, bg: true }).then(function (r) {
       if (!r || !r.ok) { if (r && r.red && ++LIVE.fails >= 2) liveBar('off'); return; }
       if (LIVE.fails >= 2) liveBar(''); LIVE.fails = 0; LIVE.at = Date.now();
@@ -3717,7 +3719,7 @@ var M77LOGO = {
     var hw = $('.hd .who b', s); if (hw) hw.textContent = who() + ' · ' + (socio() ? 'Socio' : 'Mesero');
     wb.innerHTML = 'Entraste como <b>' + esc(who()) + '</b> · ' + (socio() ? 'Socio' : 'Mesero') + '<span data-act="logout" role="button" tabindex="0">Cambiar</span>';
     var pi = $('.pinst', s); if (!pi && !installed() && APP !== 'demo') { wb.insertAdjacentHTML('afterend', '<div class="pinst">' + hinstHtml() + '</div>'); }
-    var secs = $$('.sec:not(.dishes):not(.proofs):not(.concurso):not(.sala):not(.wins):not(.ctrl):not(.advids):not(.gcards):not(.stadm):not(.xadm)', s);
+    var secs = $$('.sec:not(.dishes):not(.proofs):not(.concurso):not(.sala):not(.wins):not(.ctrl):not(.advids):not(.gcards):not(.stadm):not(.xadm):not(.clis)', s);
     // fotos por aprobar
     var ph = secs[0];
     ph.innerHTML = '<div class="h"><div class="h2" style="font-size:16px">Fotos por aprobar</div><span class="chip c2" style="pointer-events:none">' + S.photos.length + '</span></div>' +
@@ -3735,6 +3737,7 @@ var M77LOGO = {
     $$('.lg', lg).forEach(function (x) { x.remove(); });
     lg.insertAdjacentHTML('beforeend', S.log.slice(0, 6).map(function (e) { return '<div class="lg"><span class="tm">' + esc(e[0]) + '</span><span>' + e[1] + '</span></div>'; }).join(''));
     var vt = $('.chip', lg); if (vt) { vt.setAttribute('data-act', 'log-all'); vt.setAttribute('role', 'button'); }
+    renderClis(s);
     panelTabs(s, secs);
   }
   /* ---------- pestañas del panel: cada una muestra solo lo suyo (administrador: 5, meseros: 3) ---------- */
@@ -3753,7 +3756,7 @@ var M77LOGO = {
     if (c.contains('sell') || c.contains('gcards')) return 'caja';
     if (c.contains('sala') || c.contains('wins')) return P ? 'juegos' : 'caja';
     if (c.contains('today') || c.contains('whob') || c.contains('kp')) return 'hoy';
-    if (c.contains('claims') || c.contains('proofs') || c.contains('concurso') || c.contains('advids')) return 'clientes';
+    if (c.contains('clis') || c.contains('claims') || c.contains('proofs') || c.contains('concurso') || c.contains('advids')) return 'clientes';
     if (c.contains('dishes') || c.contains('stadm') || c.contains('ctrl') || c.contains('costs')) return 'premios';
     if (c.contains('bkp')) return 'ajustes';
     if (x === secs[0]) return P ? 'hoy' : 'clientes';
@@ -3774,7 +3777,7 @@ var M77LOGO = {
     else if (hint) hint.remove();
   }
   function goTab(k, then) {
-    LOC.ptab = k; save(); panelTabs(sec('panel'), $$('.sec:not(.dishes):not(.proofs):not(.concurso):not(.sala):not(.wins):not(.ctrl):not(.advids):not(.gcards):not(.stadm):not(.xadm)', sec('panel')));
+    LOC.ptab = k; save(); panelTabs(sec('panel'), $$('.sec:not(.dishes):not(.proofs):not(.concurso):not(.sala):not(.wins):not(.ctrl):not(.advids):not(.gcards):not(.stadm):not(.xadm):not(.clis)', sec('panel')));
     window.scrollTo({ top: 0 }); if (then) setTimeout(then, 60);
   }
   // acceso del personal: solo lo ven y lo cambian los socios
@@ -3875,15 +3878,16 @@ var M77LOGO = {
   function openStaffPin(id) {
     var w = S.waiters.filter(function (x) { return x.id === id; })[0]; if (!w) return;
     var me = w.name === who();
-    if (!w.socio) return sheet('ov-qr', '<div class="cfg"><h2>PIN de ' + esc(w.name) + '</h2><p class="t">' + (w.locked ? 'Su PIN está bloqueado por intentos fallidos. ' : '') + 'Escribe un PIN nuevo de 4 números y díselo en persona.</p>' +
-      '<input class="field" id="sp-pin" inputmode="numeric" maxlength="4" type="password" autocomplete="new-password" style="margin-top:12px">' + errBox('sp-err') +
-      '<div class="btn" data-act="staff-pin-go" data-id="' + esc(id) + '" role="button" tabindex="0">Cambiar PIN</div><div class="btn ghost" data-act="close" role="button" tabindex="0">Cancelar</div></div>');
+    if (!w.socio) return sheet('ov-qr', '<div class="cfg"><h2>Acceso de ' + esc(w.name) + '</h2><p class="t">' + (w.locked ? 'Su PIN está bloqueado por intentos fallidos. ' : '') + 'Puedes cambiar su nombre, ver o cambiar su PIN, o eliminarlo.</p>' + '<label class="mini" for="sp-nm">Nombre</label><div style="display:flex;gap:8px"><input class="field" id="sp-nm" maxlength="30" value="' + esc(w.name) + '" style="flex:1"><div class="btn ghost" data-act="staff-rename" data-id="' + esc(id) + '" role="button" tabindex="0" style="margin:0;width:auto;padding:0 14px">Guardar</div></div>' +
+      '<label class="mini" for="sp-pin" style="margin-top:10px">PIN nuevo (4 números)</label><input class="field" id="sp-pin" inputmode="numeric" maxlength="4" type="password" autocomplete="new-password">' + errBox('sp-err') +
+      '<div class="btn" data-act="staff-pin-go" data-id="' + esc(id) + '" role="button" tabindex="0">Cambiar PIN</div>' + '<div class="btn ghost" id="sp-ver" data-act="staff-pin-ver" data-id="' + esc(id) + '" role="button" tabindex="0">Ver su PIN</div>' + '<div class="delz" id="sd-zone"><div class="btn ghost" data-act="staff-del" data-id="' + esc(id) + '" role="button" tabindex="0" style="color:#B4472C">Eliminar a ' + esc(w.name) + '</div></div>' + '<div class="btn ghost" data-act="close" role="button" tabindex="0">Cancelar</div></div>');
     if (me) return sheet('ov-qr', '<h2>Tu acceso</h2><p class="t">Entras con tu clave de socio. Si la olvidas, toca «¿Olvidaste tu clave?» al entrar, o pide a otro socio que te dé una clave temporal.</p>' + CLOSE());
     sheet('ov-qr', '<div class="cfg"><h2>Acceso de ' + esc(w.name) + '</h2><p class="t">' + (w.locked ? '<b>Está bloqueado por intentos fallidos.</b> ' : '') + '' + '</p>' +
       (w.locked ? '<div class="btn" data-act="staff-unlock" data-id="' + esc(id) + '" role="button" tabindex="0">Desbloquear</div>' : '') +
-      '<h3>CLAVE TEMPORAL (SI LA OLVIDÓ)</h3><input class="field" id="sp-pin" maxlength="64" type="password" autocomplete="new-password">' +
+      '<label class="mini" for="sp-nm">Nombre</label><div style="display:flex;gap:8px"><input class="field" id="sp-nm" maxlength="30" value="' + esc(w.name) + '" style="flex:1"><div class="btn ghost" data-act="staff-rename" data-id="' + esc(id) + '" role="button" tabindex="0" style="margin:0;width:auto;padding:0 14px">Guardar</div></div>' + '<h3>CLAVE TEMPORAL (SI LA OLVIDÓ)</h3><input class="field" id="sp-pin" maxlength="64" type="password" autocomplete="new-password">' +
       '<p class="hint">8 caracteres o más, con letras y números. Al entrar la cambia por la suya.</p>' + errBox('sp-err') +
       '<div class="btn ghost2" data-act="staff-pin-go" data-id="' + esc(id) + '" role="button" tabindex="0">Dar clave temporal</div>' +
+      '<div class="delz" id="sd-zone"><div class="btn ghost" data-act="staff-del" data-id="' + esc(id) + '" role="button" tabindex="0" style="color:#B4472C">Eliminar a ' + esc(w.name) + '</div></div>' +
       CLOSE('Cancelar') + '</div>');
   }
   /* socios: add or remove album stamps */
@@ -4226,6 +4230,59 @@ var M77LOGO = {
       }).join('') : '<p style="font:500 13px DM Sans;color:#6A7C86;padding:6px 0">No hay publicaciones pendientes.</p>');
   }
   // contest: the socio picks the most creative photo (this month, or last month if nobody picked one)
+  /* ---------- (A1/A2/A5) clientes: buscador, ficha y deshacer errores (solo socios, todo con motivo y registro) ---------- */
+  var CLI = { q: '', n: 40, r: null, t: 0 }, FICHA = null, MOTIVO = null;
+  function renderClis(s) {
+    var box = $('.clis', s);
+    if (!box) { ($('.pinst', s) || $('.whob', s)).insertAdjacentHTML('afterend', '<div class="c sec clis"></div>'); box = $('.clis', s); }
+    box.hidden = !socio();
+    if (!socio()) return;
+    if (!$('#cl-q', box)) {
+      box.innerHTML = '<div class="h"><div class="h2" style="font-size:16px">Clientes</div><span class="chip c2" id="cl-tot" style="pointer-events:none">…</span></div>' +
+        '<input class="field" id="cl-q" type="search" placeholder="Buscar por nombre o celular" autocomplete="off"><div id="cl-list" style="margin-top:8px"></div>';
+      $('#cl-q', box).addEventListener('input', function () { clearTimeout(CLI.t); var v = this.value; CLI.t = setTimeout(function () { CLI.q = v; CLI.n = 40; buscarClis(); }, 350); });
+      buscarClis();
+      return;
+    }
+    if (CLI.r) pintarClis();
+  }
+  function buscarClis() { callS('clientesBuscar', { q: CLI.q }, { quiet: true, bg: true }).then(function (r) { if (r.ok) { CLI.r = r; pintarClis(); } }); }
+  function pintarClis() {
+    var r = CLI.r, L = $('#cl-list'); if (!L) return;
+    $('#cl-tot').textContent = r.total + ' en el club';
+    L.innerHTML = r.lista.length ? r.lista.map(function (c) {
+      return '<div class="w" data-act="cli-open" data-id="' + esc(c.id) + '" role="button" tabindex="0" style="cursor:pointer"><div class="av" style="background:' + (c.blocked ? '#9AA5AB' : '#DC795A') + '">' + esc(c.name.charAt(0).toUpperCase()) + '</div><div class="nm">' + esc(c.name) + '<em>' + esc(fmtTel(c.tel)) + ' · ' + c.stamps + ' sellos · ' + c.fichas + ' fichas' + (c.blocked ? ' · <b style="color:#B4472C">BLOQUEADO</b>' : '') + '</em></div></div>';
+    }).join('') + (r.hallados > r.lista.length ? '<p class="hint">Hay ' + r.hallados + '. Escribe más letras para encontrarlo.</p>' : '') : '<p class="hint">No encontramos a nadie con eso.</p>';
+  }
+  function openFicha(id) { callS('clienteFicha', { id: id }).then(function (r) { if (r.ok) { FICHA = r.ficha; pintarFicha(); } }); }
+  function callFicha(acc, d, msg) { d.id = FICHA.id; return callS(acc, d, { err: showErr('fi-err') }).then(function (r) { if (r.ok) { FICHA = r.ficha; pintarFicha(); toast(msg); buscarClis(); } }); }
+  function pintarFicha() {
+    var f = FICHA, U = function (a, txt, ex) { return '<u data-act="' + a + '" ' + (ex || '') + ' role="button" tabindex="0" style="cursor:pointer;color:#B4472C;font-weight:700">' + txt + '</u>'; };
+    sheet('ov-qr', '<div class="cfg"><h2>' + esc(f.name) + '</h2><p class="t">' + esc(fmtTel(f.tel)) + ' · en el club desde ' + esc(f.since) + '<br><b>' + f.stamps + ' sellos</b> · nivel ' + f.lvl + ' · <b>' + f.fichas + ' fichas</b> · ' + f.visits + ' visitas</p>' +
+      (f.blocked ? '<p class="t" style="color:#B4472C"><b>Bloqueado:</b> ' + esc(f.why) + '</p>' : '') + errBox('fi-err') +
+      '<h3>DATOS</h3><label class="mini" for="fi-nm">Nombre</label><div style="display:flex;gap:8px"><input class="field" id="fi-nm" maxlength="40" value="' + esc(f.name) + '" style="flex:1"><div class="btn ghost" data-act="fi-name" role="button" tabindex="0" style="margin:0;width:auto;padding:0 14px">Guardar</div></div>' +
+      '<label class="mini" for="fi-nac" style="margin-top:8px">Cumpleaños' + (f.nacFix ? ' (ya se corrigió este año)' : ' (se corrige 1 vez al año)') + '</label><div style="display:flex;gap:8px"><input class="field" id="fi-nac" inputmode="numeric" value="' + esc(f.nac) + '" style="flex:1"' + (f.nacFix ? ' disabled' : '') + '>' + (f.nacFix ? '' : '<div class="btn ghost" data-act="fi-nac" role="button" tabindex="0" style="margin:0;width:auto;padding:0 14px">Guardar</div>') + '</div>' +
+      '<h3>PREMIOS POR NIVEL</h3>' + (f.codes.length ? f.codes.map(function (k) { return '<div class="lg"><span class="tm">' + esc(k.at.slice(5)) + '</span><span><b>' + esc(k.dish) + '</b> · ' + (k.st === 'ACTIVO' ? 'por entregar · ' + U('fi-code', 'Anular', 'data-m="anular" data-c="' + esc(k.code) + '"') : 'entregado por ' + esc(k.by) + ' (factura ' + esc(k.fac) + ') · ' + U('fi-code', 'Deshacer', 'data-m="devolver" data-c="' + esc(k.code) + '"')) + '</span></div>'; }).join('') : '<p class="hint">Sin premios en los últimos 60 días.</p>') +
+      '<h3>PREMIOS DE JUEGOS</h3>' + (f.wins.length ? f.wins.map(function (p) { return '<div class="lg"><span class="tm">' + esc(p.at.slice(5, 10)) + '</span><span><b>' + esc(p.t) + '</b> en ' + esc(p.game) + ' · anotó ' + esc(p.by) + ' · ' + U('fi-win', 'Anular', 'data-id="' + esc(p.id) + '"') + '</span></div>'; }).join('') : '<p class="hint">Sin premios de juegos en los últimos 60 días.</p>') +
+      '<h3>SELLOS (60 DÍAS)</h3>' + (f.stampsLog.length ? f.stampsLog.map(function (x) { return '<div class="lg"><span class="tm">' + esc(x.at.slice(5, 10)) + '</span><span>' + (x.st === 'ANULADO' ? '<s>' : '') + '+' + x.n + ' · factura ' + esc(x.fac || '—') + ' · ' + esc(x.by) + (x.st === 'ANULADO' ? '</s> anulado' : '') + '</span></div>'; }).join('') + '<p class="hint">Para quitar un sello usa «Quitar sellos» en Caja con el número de factura.</p>' : '<p class="hint">Sin sellos en los últimos 60 días.</p>') +
+      (f.fichas ? '<div class="btn ghost" data-act="fi-fichas" role="button" tabindex="0" style="margin-top:12px">Quitar fichas dadas por error</div>' : '') +
+      (f.blocked ? '<div class="btn" data-act="fi-unblock" role="button" tabindex="0" style="margin-top:8px">Desbloquear</div>' : '<div class="btn ghost" data-act="fi-block" role="button" tabindex="0" style="margin-top:8px;color:#B4472C">Bloquear cliente</div>') +
+      CLOSE() + '</div>');
+  }
+  // pide el motivo (y la cantidad si hace falta) antes de deshacer algo
+  function openMotivo(tit, txt, fn, ok, ficha, cant) {
+    sheet('ov-qr', '<div class="cfg"><h2>' + esc(tit) + '</h2><p class="t">' + txt + '</p>' + (cant ? '<label class="mini" for="mo-n">Fichas a quitar</label><input class="field" id="mo-n" inputmode="numeric" maxlength="3">' : '') +
+      '<label class="mini" for="mo-t" style="margin-top:8px">Motivo</label><input class="field" id="mo-t" maxlength="120" placeholder="Ej.: se marcó por error">' + errBox('mo-err') +
+      '<div class="btn" data-act="mo-go" role="button" tabindex="0">Confirmar</div>' + CLOSE('Cancelar') + '</div>');
+    MOTIVO = function () {
+      var m = $('#mo-t').value, n = cant ? +($('#mo-n').value || 0) : 0, e = $('#mo-err');
+      return fn(m, n).then(function (r) {
+        if (!r.ok) { e.textContent = r.error; e.hidden = false; return; }
+        toast(ok); MOTIVO = null;
+        if (ficha && r.ficha) { FICHA = r.ficha; pintarFicha(); buscarClis(); } else { closeOv(); renderPanel(); }
+      });
+    };
+  }
   function renderConcurso(s) {
     var box = $('.concurso', s), list = S.concurso || [];
     if (!box) { $('.proofs', s).insertAdjacentHTML('afterend', '<div class="c sec concurso"></div>'); box = $('.concurso', s); }
@@ -4235,7 +4292,7 @@ var M77LOGO = {
       '<p style="font:500 11.5px/1.4 DM Sans;color:#6A7C86;margin:0 0 4px">' + (prev.length ? '<b style="color:#B4553A">Falta elegir la más creativa de ' + MES[+prev[0].mes.slice(5, 7) - 1] + '.</b> Se le entrega el premio apenas la elijas. ' : '') + 'Toca la estrella en la foto más creativa: gana ' + esc(S.cfg.fotoPlato) + '. La más votada gana ' + S.cfg.fotoFichas + ' fichas sola al cerrar el mes.</p>' +
       (list.length ? list.map(function (x) {
         return '<div class="st"><div class="ig" style="background:#072E43 url(' + esc(x.img) + ') center/cover"></div><div class="t">' + esc(x.who) + (x.prev ? ' <span style="color:#B4553A;font-weight:700">(' + MES[+x.mes.slice(5, 7) - 1] + ')</span>' : '') + '<em>' + (x.t ? '“' + esc(x.t) + '” · ' : '') + x.votes + ' voto' + (x.votes === 1 ? '' : 's') + (x.pub ? ' · se puede publicar' : '') + '</em></div>' +
-          '<span class="sbt ' + (x.jurado ? 'y' : 'n') + '" data-act="creativa" data-id="' + esc(x.id) + '" role="button" tabindex="0" aria-label="Elegir como la más creativa" title="Más creativa">' + line('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', x.jurado ? '#fff' : '#DC795A', 18, 2.2) + '</span></div>';
+          '<span data-act="foto-ret" data-id="' + esc(x.id) + '" role="button" tabindex="0" style="font:700 11px DM Sans;color:#B4472C;cursor:pointer;margin-right:8px">Retirar</span>' + '<span class="sbt ' + (x.jurado ? 'y' : 'n') + '" data-act="creativa" data-id="' + esc(x.id) + '" role="button" tabindex="0" aria-label="Elegir como la más creativa" title="Más creativa">' + line('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', x.jurado ? '#fff' : '#DC795A', 18, 2.2) + '</span></div>';
       }).join('') : '<p style="font:500 13px DM Sans;color:#6A7C86;padding:6px 0">Aún no hay fotos aprobadas este mes.</p>');
   }
   function pickCreativa(id) {
@@ -4321,6 +4378,23 @@ var M77LOGO = {
     });
   }
 
+  // juegos en Ajustes: se pueden agregar y eliminar (los cambios se guardan con «Guardar»)
+  var GED = [];
+  function gamesEdHtml(G) {
+    return G.map(function (g, i) {
+      return '<div class="gcfg"><div style="display:flex;align-items:center;justify-content:space-between"><label class="mini" for="c-gn' + i + '">Juego ' + (i + 1) + '</label>' + (G.length > 1 ? '<span data-act="game-del" data-i="' + i + '" role="button" tabindex="0" style="font:700 12px DM Sans;color:#B4472C;cursor:pointer">Eliminar</span>' : '') + '</div><input class="field" id="c-gn' + i + '" value="' + esc(g.name || '') + '">' +
+        '<label class="mini" for="c-gh' + i + '" style="margin-top:6px">Cómo se juega</label><input class="field" id="c-gh' + i + '" value="' + esc(g.how || '') + '">' +
+        '<div class="row2" style="margin-top:6px"><div><label class="mini" for="c-gp' + i + '">Premio</label><input class="field" id="c-gp' + i + '" value="' + esc(g.prize || '') + '"></div><div><label class="mini" for="c-gm' + i + '">Si es menor de 18</label><input class="field" id="c-gm' + i + '" placeholder="Solo si el premio tiene alcohol" value="' + esc(g.prizeMinor || '') + '"></div></div>' +
+        '<div class="osw pick" id="c-ga' + i + '" style="margin-top:6px"><div data-v="1" class="' + (g.adult ? 'on' : '') + '" style="font-size:12px">Premio con alcohol</div><div data-v="0" class="' + (g.adult ? '' : 'on') + '" style="font-size:12px">Sin alcohol</div></div>' +
+        '<div class="osw pick" id="c-go' + i + '" style="margin-top:6px"><div data-v="1" class="' + (g.on ? 'on' : '') + '" style="font-size:12px">Activo</div><div data-v="0" class="' + (g.on ? '' : 'on') + '" style="font-size:12px">Oculto</div></div></div>';
+    }).join('') + (G.length < 12 ? '<div class="btn ghost" data-act="game-add" role="button" tabindex="0" style="margin-top:8px">+ Agregar juego</div>' : '');
+  }
+  function gamesLeer() {
+    function v(id) { var e = $('#' + id); return e ? (e.value || '').trim() : ''; }
+    function on(id) { return !!$('#' + id + ' .on[data-v="1"]'); }
+    return GED.map(function (g, i) { return { id: g.id || 0, name: v('c-gn' + i), how: v('c-gh' + i), prize: v('c-gp' + i), prizeMinor: v('c-gm' + i), adult: on('c-ga' + i), on: on('c-go' + i) }; });
+  }
+  function gamesRedraw() { $('#c-games').innerHTML = gamesEdHtml(GED); }
   function openCfg() {
     if (needSocio('cambiar los ajustes')) return;
     var c = S.cfg;
@@ -4343,13 +4417,7 @@ var M77LOGO = {
       '<div class="osw pick multi" id="c-pd" style="gap:5px">' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<div data-v="' + d + '" class="' + (c.play.days.indexOf(d) >= 0 ? 'on' : '') + '" style="padding:8px 0;font-size:12px">' + DAYN[d].slice(0, 2).toUpperCase() + '</div>'; }).join('') + '</div>' +
       '<p class="hint">Fuera de este horario los juegos se cierran, para no descuidar las horas pico.</p>' +
       '<h3>FICHAS POR ACCIÓN</h3>' + c.earn.map(function (e, i) { return '<div class="lvrow" style="grid-template-columns:1fr 72px"><span style="font:600 13px/1.3 DM Sans;color:#072E43">' + esc(e.name) + '</span>' + num('c-e' + i, e.f) + '</div>'; }).join('') +
-      '<h3>JUEGOS DEL LOCAL</h3>' + c.games.map(function (g, i) {
-        return '<div class="gcfg"><label class="mini" for="c-gn' + i + '">Juego ' + (i + 1) + '</label><input class="field" id="c-gn' + i + '" value="' + esc(g.name) + '">' +
-          '<label class="mini" for="c-gh' + i + '" style="margin-top:6px">Cómo se juega</label><input class="field" id="c-gh' + i + '" value="' + esc(g.how) + '">' +
-          '<div class="row2" style="margin-top:6px"><div><label class="mini" for="c-gp' + i + '">Premio</label><input class="field" id="c-gp' + i + '" value="' + esc(g.prize) + '"></div><div><label class="mini" for="c-gm' + i + '">Si es menor de 18</label><input class="field" id="c-gm' + i + '" placeholder="Solo si el premio tiene alcohol" value="' + esc(g.prizeMinor) + '"></div></div>' +
-          '<div class="osw pick" id="c-ga' + i + '" style="margin-top:6px"><div data-v="1" class="' + (g.adult ? 'on' : '') + '" style="font-size:12px">Premio con alcohol</div><div data-v="0" class="' + (g.adult ? '' : 'on') + '" style="font-size:12px">Sin alcohol</div></div>' +
-          '<div class="osw pick" id="c-go' + i + '" style="margin-top:6px"><div data-v="1" class="' + (g.on ? 'on' : '') + '" style="font-size:12px">Activo</div><div data-v="0" class="' + (g.on ? '' : 'on') + '" style="font-size:12px">Oculto</div></div></div>';
-      }).join('') +
+      '<h3>JUEGOS DEL LOCAL</h3><div id="c-games">' + gamesEdHtml(GED = c.games.map(function (g) { return Object.assign({}, g); })) + '</div>' +
       '<h3>CONTROL DE PREMIOS</h3><div class="row2"><div><label class="mini" for="c-cd">Premios por día (todo el local)</label>' + num('c-cd', c.capDay) + '</div><div><label class="mini" for="c-cw">Premios por cliente a la semana</label>' + num('c-cw', c.capWeek) + '</div></div>' +
       '<p class="hint">Cada premio se registra con el video del turno y con el nombre de quien lo registró.</p>' +
       '<h3>REGALAR FICHAS</h3><div class="row2"><div class="osw pick" id="c-gon" style="margin:0"><div data-v="1" class="' + (c.giftOn ? 'on' : '') + '" style="font-size:12px">Permitido</div><div data-v="0" class="' + (c.giftOn ? '' : 'on') + '" style="font-size:12px">Apagado</div></div><div><label class="mini" for="c-gmax">Regalos por persona al mes</label>' + num('c-gmax', c.giftMax) + '</div></div>' +
@@ -4385,7 +4453,7 @@ var M77LOGO = {
       gifts: [0, 1, 2].map(function (i) { return v('c-gift' + i); }),
       play: { days: $$('#c-pd .on').map(function (x) { return +x.getAttribute('data-v'); }), from: v('c-pf'), to: v('c-pt') },
       earnF: c.earn.map(function (e, i) { return v('c-e' + i); }),
-      games: c.games.map(function (g, i) { return { name: v('c-gn' + i), how: v('c-gh' + i), prize: v('c-gp' + i), prizeMinor: v('c-gm' + i), adult: on('c-ga' + i), on: on('c-go' + i) }; }),
+      games: gamesLeer(),
       capDay: v('c-cd'), capWeek: v('c-cw'), giftOn: on('c-gon'), giftMax: v('c-gmax'), wa: v('c-wa'), bday: v('c-bday'), firstDouble: on('c-fd'), fotoTema: v('c-ftema'), fotoPlato: v('c-fplato'), fotoFichas: v('c-ffichas'),
       tiersOn: on('c-ton'), tierPaso: v('c-tpaso').replace(',', '.'), tierMax: v('c-tmax'), correos: v('c-mails'), facVentana: v('c-facv')
     };
@@ -4560,7 +4628,7 @@ var M77LOGO = {
       }).join('') + (al.length > 8 ? '<p class="tdok">Y ' + (al.length - 8) + ' alertas más.</p>' : '') + '</div>' : '');
   }
   function todayGo(k) {
-    var s = sec('panel'), secs = $$('.sec:not(.dishes):not(.proofs):not(.concurso):not(.sala):not(.wins):not(.ctrl):not(.advids):not(.gcards):not(.stadm):not(.xadm)', s);
+    var s = sec('panel'), secs = $$('.sec:not(.dishes):not(.proofs):not(.concurso):not(.sala):not(.wins):not(.ctrl):not(.advids):not(.gcards):not(.stadm):not(.xadm):not(.clis)', s);
     var tgt = { photos: secs[0], gcs: $('.gcards', s), proofs: $('.proofs', s), claims: $('.claims', s), alerts: $('.today .alr', s) }[k];
     if (tgt && (APP === 'admin' || APP === 'personal')) { var tk = tabDe(tgt.closest('.wrap > *') || tgt, secs); if (tk && tk !== LOC.ptab) return goTab(tk, function () { todayGo(k); }); }
     if (tgt) window.scrollTo({ top: tgt.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
@@ -4712,6 +4780,23 @@ var M77LOGO = {
     if (act === 'staff-new') return needSocio('agregar personal') || openStaffNew();
     if (act === 'staff-save') return staffSave();
     if (act === 'staff-pin') return needSocio('cambiar PINs') || openStaffPin(t.getAttribute('data-id'));
+    if (act === 'staff-pin-ver') return callS('personalPinVer', { id: t.getAttribute('data-id') }, { err: showErr('sp-err') }).then(function (r) { if (r.ok) { t.removeAttribute('data-act'); t.innerHTML = 'PIN: <b style="letter-spacing:4px;font-size:18px">' + esc(r.pin) + '</b>'; } });
+    if (act === 'game-add') { GED = gamesLeer(); GED.push({ id: 0, name: '', how: '', prize: '', prizeMinor: '', adult: false, on: true }); gamesRedraw(); var gl = $('#c-gn' + (GED.length - 1)); if (gl) gl.focus(); return; }
+    if (act === 'game-del') { GED = gamesLeer(); var gi = +t.getAttribute('data-i'), gn = GED[gi].name || 'este juego'; GED.splice(gi, 1); gamesRedraw(); return toast('Quitaste ' + gn + '. Toca «Guardar» para confirmar.'); }
+    if (act === 'staff-rename') return callS('personalGuardar', { id: t.getAttribute('data-id'), nombre: $('#sp-nm').value }, { err: showErr('sp-err') }).then(function (r) { if (r.ok) { closeOv(); renderPanel(); toast('Nombre cambiado.'); } });
+    if (act === 'foto-ret') return openMotivo('Retirar foto', 'La foto sale de la galería y del concurso. Escribe el motivo; queda en el registro.', function (m) { return callS('fotoRetirar', { id: t.getAttribute('data-id'), motivo: m }); }, 'Foto retirada.');
+    if (act === 'cli-open') return openFicha(t.getAttribute('data-id'));
+    if (act === 'cli-more') { CLI.n += 40; return renderClis(sec('panel')); }
+    if (act === 'fi-name') return callFicha('clienteCorregir', { nombre: $('#fi-nm').value }, 'Nombre corregido.');
+    if (act === 'fi-nac') return callFicha('clienteCorregir', { nacimiento: $('#fi-nac').value }, 'Cumpleaños corregido.');
+    if (act === 'fi-block') return openMotivo('Bloquear a ' + FICHA.name, 'No podrá usar la app, sumar sellos ni canjear hasta que un socio lo desbloquee. Escribe el motivo.', function (m) { return callS('clienteCorregir', { id: FICHA.id, bloquear: true, motivo: m }); }, 'Cliente bloqueado.', true);
+    if (act === 'fi-unblock') return callFicha('clienteCorregir', { bloquear: false }, 'Cliente desbloqueado.');
+    if (act === 'fi-code') { var fm = t.getAttribute('data-m'); return openMotivo(fm === 'devolver' ? 'Deshacer entrega' : 'Anular código', fm === 'devolver' ? 'El premio vuelve a quedar por entregar y su código sirve otra vez. Escribe el motivo.' : 'El código deja de servir y los sellos no vuelven. Escribe el motivo.', function (m) { return callS('codigoAnular', { codigo: t.getAttribute('data-c'), modo: fm, motivo: m }); }, 'Listo.', true); }
+    if (act === 'fi-win') return openMotivo('Anular premio de juego', 'Se borra de los premios de hoy y de los costos. Escribe el motivo.', function (m) { return callS('premioAnular', { id: t.getAttribute('data-id'), motivo: m }); }, 'Premio anulado.', true);
+    if (act === 'fi-fichas') return openMotivo('Quitar fichas', 'Tiene ' + FICHA.fichas + ' fichas. ¿Cuántas quitas y por qué?', function (m, n) { return callS('fichasQuitar', { id: FICHA.id, cantidad: n, motivo: m }); }, 'Fichas quitadas.', true, true);
+    if (act === 'mo-go') return MOTIVO && MOTIVO();
+    if (act === 'staff-del') { var sdw = S.waiters.filter(function (x) { return x.id === t.getAttribute('data-id'); })[0]; if (!sdw) return; $('#sd-zone').innerHTML = '<p class="t" style="margin-top:10px"><b>¿Eliminar a ' + esc(sdw.name) + '?</b> Ya no podrá entrar. Lo que hizo queda en el registro con su nombre.</p>' + errBox('sd-err') + '<div class="btn" data-act="staff-del-go" data-id="' + esc(sdw.id) + '" role="button" tabindex="0" style="background:#B4472C">Sí, eliminar</div>'; return; }
+    if (act === 'staff-del-go') { var sdn = (S.waiters.filter(function (x) { return x.id === t.getAttribute('data-id'); })[0] || {}).name || ''; return callS('personalBorrar', { id: t.getAttribute('data-id') }, { err: showErr('sd-err') }).then(function (r) { if (r.ok) { closeOv(); renderPanel(); toast('Listo. ' + sdn + ' ya no tiene acceso.'); } }); }
     if (act === 'staff-pin-go') { var spe = $('#sp-err'); return callS('personalGuardar', { id: t.getAttribute('data-id'), pin: $('#sp-pin').value }, { err: function (r) { spe.textContent = r.error; spe.hidden = false; return true; } }).then(function (r) { if (r.ok) { closeOv(); renderPanel(); toast('Listo. Díselo en persona.'); } }); }
     
     if (act === 'bio-on') return bioOn(t.getAttribute('data-k'));
