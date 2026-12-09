@@ -1061,6 +1061,25 @@ html,body{overscroll-behavior-y:none}
 .fp .igcod b{font:700 20px 'Josefin Sans','DM Sans',sans-serif;letter-spacing:.08em;color:#072E43}
 .fp .igcod span{font:700 12px 'DM Sans',sans-serif;color:#DC795A;cursor:pointer;text-decoration:underline}
 
+/* fichas bien visibles (Fabricio 9-dic): moneda dorada grande en Fichas y moneda con el número en Inicio */
+.coin{position:relative;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF3C4 0%,#FFD66B 28%,#F2B23A 62%,#C8871C 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),inset 0 -5px 9px rgba(140,80,0,.35),0 10px 18px -8px rgba(0,0,0,.55)}
+.coin::after{content:'';position:absolute;inset:7px;border-radius:50%;border:2px dashed rgba(150,95,10,.38)}
+.fin .fbig{gap:14px;align-items:center}
+.fin .fcoin{position:relative;flex:none}
+.fin .fcoin .coin{width:86px;height:86px}
+.fin .fcoin .coin b{position:relative;z-index:1;font:700 38px/1 'Josefin Sans';color:#5B3A06;margin:4px 0 0;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.fin .fcoin em{position:absolute;top:-6px;right:-8px;z-index:2;font:800 13px 'DM Sans';font-style:normal;color:#fff;background:#3E8E6E;border:2px solid #fff;border-radius:99px;padding:3px 8px;box-shadow:0 6px 12px -4px rgba(0,0,0,.45)}
+.fin .fbig .t b{font-size:22px}
+.fin .fcoin.pop .coin{animation:coinpop 1.1s cubic-bezier(.2,1.6,.4,1) both}
+.fin .fcoin.pop em{animation:coinplus 1.8s ease both}
+@keyframes coinpop{0%{transform:scale(.6) rotate(-18deg)}55%{transform:scale(1.14) rotate(6deg)}100%{transform:none}}
+@keyframes coinplus{0%{opacity:0;transform:translateY(8px)}20%{opacity:1;transform:none}100%{opacity:1}}
+.fpill{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 6px;margin-right:8px;border-radius:99px;background:rgba(7,46,67,.55);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;color:#FFF8EC}
+.fpill .coin{width:28px;height:28px}
+.fpill .coin::after{inset:4px;border-width:1.5px}
+.fpill b{font:700 17px/1 'Josefin Sans';margin-top:3px}
+.fpill span{font:600 11px 'DM Sans';opacity:.85}
+
 </style>
 </head><body>
 <div id="stage"><div id="app">
@@ -3631,7 +3650,6 @@ var M77LOGO = {
     return [
       { id: 'story', name: 'Historia etiquetando a @muelle.77', f: 2, per: 'day', kind: 'ig', how: 'Sube una historia en Instagram desde el Muelle etiquetando a @muelle.77. Escribe tu usuario y toca «Ya la subí»: el Muelle ve tu mención en Instagram y te suma las fichas.' },
       { id: 'reel', name: 'Reel o TikTok grabado en el Muelle', f: 5, per: 'week', kind: 'ig', how: 'Publica un reel o TikTok grabado en el local etiquetando a @muelle.77 y toca «Ya lo publiqué». El Muelle ve tu etiqueta y te suma las fichas.' },
-      { id: 'follow', name: 'Síguenos en Instagram y TikTok', f: 5, per: 'once', kind: 'staff', how: 'Sigue a @muelle.77 en Instagram y TikTok y muéstraselo al mesero en el local. Él te suma las fichas en el momento.' },
       { id: 'invite', name: 'Amigo que viene con tu código', f: 2, per: 'each', kind: 'auto', how: 'Cuando un amigo se registra con tu código y hace su primera compra, los dos ganan fichas.' }
     ];
   }
@@ -4442,25 +4460,23 @@ var M77LOGO = {
     // app simple: los retos se ven como una lista corta; el formulario se abre solo al tocar «Editar»
     if (x && !S.retOpen) {
       var RL = F.retos || [], KR = F.rank || { on: true, premio: '' };
-      x.innerHTML = '<div class="h"><div class="h2" style="font-size:16px">Retos y ranking</div><span class="chip" data-act="ret-edit" role="button" tabindex="0">Editar</span></div>' +
-        (RL.length ? RL.map(function (r) { return '<div class="rtli' + (r.on ? '' : ' off') + '"><b>' + esc(r.t) + '</b><em>+' + r.n + ' ' + (r.p === 's' ? (r.n === 1 ? 'sello' : 'sellos') : (r.n === 1 ? 'ficha' : 'fichas')) + (r.on ? '' : ' · pausado') + '</em></div>'; }).join('') : '<p class="cxhint">Todavía no hay retos.</p>') +
+      x.innerHTML = '<div class="h"><div class="h2" style="font-size:16px">Ranking del mes</div><span class="chip" data-act="ret-edit" role="button" tabindex="0">Editar</span></div>' +
         '<div class="rtli"><b>Ranking del mes</b><em>' + (KR.on ? 'Visible · premio: ' + esc(KR.premio || 'sin premio') : 'Oculto') + '</em></div>';
     }
     else if (x && (S.retForce || !x.contains(document.activeElement))) {
       S.retForce = 0;
       var R = S.retEd || (S.retEd = (F.retos || []).map(function (r) { return Object.assign({}, r); })), K = S.rkEd || F.rank || { on: true, premio: '' };
-      x.innerHTML = '<div class="h"><div class="h2" style="font-size:16px">Retos de la semana</div><span class="chip" data-act="ret-add" role="button" tabindex="0">' + line(P_PLUS, '#072E43', 12, 3) + ' Agregar</span></div>' +
-        '<p class="cxhint">El cliente los ve en su app. Cuando cumple uno, el mesero lo marca en Caja y recibe los sellos o fichas (una vez por semana).</p>' +
-        R.map(function (r, i) {
+      x.innerHTML = '<div class="h"><div class="h2" style="font-size:16px">Ranking del mes</div></div>' +
+        [].map(function (r, i) {
           return '<div class="rtrow" data-i="' + i + '"><div class="ln"><input class="field rt-t" maxlength="60" placeholder="Nombre del reto" value="' + esc(r.t || '') + '" style="flex:1"></div>' +
             '<div class="ln"><input class="field rt-h" maxlength="140" placeholder="Cómo se cumple (opcional)" value="' + esc(r.how || '') + '" style="flex:1"></div>' +
             '<div class="ln"><span style="font:600 12.5px DM Sans;color:#3D5866">Da</span><input class="field n rt-n" inputmode="numeric" maxlength="2" value="' + (r.n || 1) + '"><select class="field rt-p"><option value="f"' + (r.p !== 's' ? ' selected' : '') + '>fichas</option><option value="s"' + (r.p === 's' ? ' selected' : '') + '>sellos</option></select>' +
             '<label><input type="checkbox" class="rt-on"' + (r.on ? ' checked' : '') + '> Activo</label><span class="del" data-act="ret-del" data-i="' + i + '" role="button" tabindex="0">Quitar</span></div></div>';
         }).join('') +
-        '<div class="lab" style="margin-top:16px">RANKING DEL MES</div><label class="xrow" style="display:flex;gap:8px;align-items:center;margin-top:6px;font:600 13px DM Sans"><input type="checkbox" id="rk-on"' + (K.on ? ' checked' : '') + '> Mostrar el ranking a los clientes</label>' +
+        '<label class="xrow" style="display:flex;gap:8px;align-items:center;margin-top:6px;font:600 13px DM Sans"><input type="checkbox" id="rk-on"' + (K.on ? ' checked' : '') + '> Mostrar el ranking a los clientes</label>' +
         '<label class="mini" for="rk-pz" style="margin-top:8px;display:block">Premio para el primero del mes</label><input class="field" id="rk-pz" maxlength="50" value="' + esc(K.premio || '') + '">' +
         '<p class="cxhint">El día 1, el que más sellos sumó el mes anterior recibe el premio como código en su app.</p>' + errBox('rt-err2') +
-        '<div class="btn" data-act="ret-save" role="button" tabindex="0">Guardar retos y ranking</div><div class="btn ghost" data-act="ret-cancel" role="button" tabindex="0">Cancelar</div>';
+        '<div class="btn" data-act="ret-save" role="button" tabindex="0">Guardar ranking</div><div class="btn ghost" data-act="ret-cancel" role="button" tabindex="0">Cancelar</div>';
     }
     // reglas del programa (antes en la rueda de arriba): todo lo de configurar queda en Ajustes
     var rg = $('.reglx', s), anc2 = $('.retx', s);
@@ -4494,8 +4510,8 @@ var M77LOGO = {
   }
   function retxSave() {
     var R = retxLeer();
-    callS('retosGuardar', { retos: R, rank: { on: !!($('#rk-on') || {}).checked, premio: ($('#rk-pz') || {}).value || '' } }, { err: showErr('rt-err2') }).then(function (r) {
-      if (!r.ok) return; S.retEd = null; S.rkEd = null; S.retOpen = 0; renderPanel(); toast('Retos y ranking guardados. Los clientes ya los ven.');
+    callS('retosGuardar', { retos: [], rank: { on: !!($('#rk-on') || {}).checked, premio: ($('#rk-pz') || {}).value || '' } }, { err: showErr('rt-err2') }).then(function (r) {
+      if (!r.ok) return; S.retEd = null; S.rkEd = null; S.retOpen = 0; renderPanel(); toast('Ranking guardado.');
     });
   }
   function doblesSet(on, yes) {
@@ -5353,6 +5369,8 @@ var M77LOGO = {
   // el service worker lee aquí la dirección del servidor para pedir el texto de cada aviso
   function swApi() { try { var u = (window.M77_CONFIG || {}).url; if (u && window.caches) caches.open('m77-cfg').then(function (c) { return c.put('./_api', new Response(u)); }).catch(function () { }); } catch (e) { } }
 
+  // Inicio: moneda con las fichas junto a la campana; lleva a la pantalla de Fichas
+
   /* ---------- cliente: pedir votos (la foto con un enlace que también invita) ---------- */
 
   /* ---------- panel: «Lo de hoy» y alertas ---------- */
@@ -5578,6 +5596,7 @@ var M77LOGO = {
     if (act === 'staff-pin-go') { var spe = $('#sp-err'); return callS('personalGuardar', { id: t.getAttribute('data-id'), pin: $('#sp-pin').value }, { err: function (r) { spe.textContent = r.error; spe.hidden = false; return true; } }).then(function (r) { if (r.ok) { closeOv(); renderPanel(); toast('Listo. Díselo en persona.'); } }); }
     
     if (act === 'bio-on') return bioOn(t.getAttribute('data-k'));
+    
     if (act === 'sbio-on') return bioEnroll('s').then(function () { renderPanel(); toast('Listo. El panel se abre con tu huella.'); }, function () { toast('No se activó. Intenta otra vez.'); });
     if (act === 'sbio-off') { bioOff('s'); renderPanel(); return toast('Listo. El panel ya no se abre con huella.'); }
     if (act === 'bio-ask') return offerBio('c');
