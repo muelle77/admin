@@ -4175,6 +4175,18 @@ var M77LOGO = {
   
   /* ---------- Fotos (app simple): publica tu foto etiquetando al Muelle → fichas + foto de regalo con IA ---------- */
   
+  // abre la app de Instagram (no el navegador): en Android con un intent al paquete de Instagram, en iPhone con su esquema;
+  // si no tiene Instagram instalado, se abre la página web
+  function abrirIg(web, ios) {
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) { location.href = 'intent://' + web.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; return; }
+    if (/iPhone|iPad|iPod/i.test(ua) && ios) {
+      var t = setTimeout(function () { if (!document.hidden) location.href = web; }, 1600);
+      document.addEventListener('visibilitychange', function f() { if (document.hidden) { clearTimeout(t); document.removeEventListener('visibilitychange', f); } });
+      location.href = ios; return;
+    }
+    window.open(web, '_blank', 'noopener');
+  }
   // Instagram automático: el cliente conecta su cuenta una vez (código por mensaje directo) y la app ve sola su mención
   
   function copiar(txt, ok) {
@@ -4184,7 +4196,9 @@ var M77LOGO = {
   function igCli(act) {
     
     if (act === 'ig-copy') return copiar((S.ig || {}).cod || '', 'Código copiado. Pégalo en el mensaje a @' + (S.cfg.igUser || 'muelle.77') + '.');
-    if (act === 'ig-open') { var u = '@' + (S.cfg.igUser || 'muelle.77'); copiar(u, u + ' copiado. Pégalo en tu historia.'); window.open('https://www.instagram.com/', '_blank', 'noopener'); }
+    var cu = S.cfg.igUser || 'muelle.77';
+    if (act === 'ig-dm') { copiar((S.ig || {}).cod || '', 'Código copiado. Pégalo en el mensaje a @' + cu + '.'); return abrirIg('https://ig.me/m/' + encodeURIComponent(cu), 'instagram://user?username=' + encodeURIComponent(cu)); }
+    if (act === 'ig-open') { var u = '@' + cu; copiar(u, u + ' copiado. Pégalo en tu historia.'); abrirIg('https://www.instagram.com/', 'instagram://story-camera'); }
   }
   /* ---------- Fotos del mes ---------- */
   var HEART = '', FOTO = '';
@@ -4458,7 +4472,7 @@ var M77LOGO = {
         '<div class="rtli"><b>Sellos por factura</b><em>' + (tiersOn() ? '1 por cada ' + money(C.tiers.paso) + ', máximo ' + C.tiers.max : '1 por factura') + ' · desde $' + C.min + '</em></div>' +
         '<div class="rtli"><b>Racha</b><em>' + (C.racha && C.racha.on ? C.racha.n + ' visitas, cada una dentro de ' + C.racha.dias + ' días = +1 sello' + (C.racha.gap > 1 ? ' (mín. ' + C.racha.gap + ' días entre visitas)' : '') : 'apagada') + '</em></div>' +
         '<div class="rtli"><b>Vencen los sellos</b><em>tras ' + mesesTxt(C.marea) + ' sin venir</em></div>' +
-        '<div class="rtli"><b>Sala de Juegos</b><em>' + esc(playTxt()) + '</em></div>' + pushBox(true);
+        '<div class="rtli"><b>Sala de Juegos</b><em>' + esc(playTxt()) + '</em></div>' + pushBox(true) + bioBox();
     }
     var k = $('.rankx', s), cl = $('.clis', s);
     if (!k && cl) { cl.insertAdjacentHTML('afterend', '<div class="c sec xadm rankx"></div>'); k = $('.rankx', s); }
@@ -4901,6 +4915,12 @@ var M77LOGO = {
     // app simple: solo se muestra cuando se puede hacer algo; lo demás no ocupa lugar
     if (iosNoApp() || !pushOk() || Notification.permission === 'denied') return '';
     return '<div class="pushb act" data-act="push-on" role="button" tabindex="0">' + line('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', '#fff', 16, 2.2) + 'Activar avisos en este celular</div>';
+  }
+  // huella en las apps del personal y de socios: se activa o se quita aquí (antes solo se ofrecía una vez al entrar)
+  function bioBox() {
+    if (!BIO.ok || !installed()) return '';
+    return LOC.sbio ? '<div class="pushb on">' + line(P_CHECK, '#3E8E6E', 15, 3) + 'Entras con tu huella en este celular · <u data-act="sbio-off" role="button" tabindex="0" style="cursor:pointer">Quitar</u></div>' :
+      '<div class="pushb act" data-act="sbio-on" role="button" tabindex="0">' + line(P_FP, '#fff', 16, 2) + 'Abrir el panel con mi huella</div>';
   }
   function pushOn() {
     function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
@@ -5491,7 +5511,7 @@ var M77LOGO = {
 
     if (act === 'creativa') return pickCreativa(t.getAttribute('data-id'));
     if (act === 'ig-on' || act === 'ig-now' || act === 'ig-off') return igAdm(act);
-    if (act === 'ig-cod' || act === 'ig-copy' || act === 'ig-open') return igCli(act);
+    if (act === 'ig-cod' || act === 'ig-copy' || act === 'ig-open' || act === 'ig-dm') return igCli(act);
     if (act === 'pf-ok' || act === 'pf-no') return judgeProof(t.getAttribute('data-id'), act === 'pf-ok');
     if (act === 'pf-see') return sheet('ov-qr', '<h2>Captura del cliente</h2><img src="' + esc(t.getAttribute('data-img')) + '" alt="" style="width:100%;border-radius:16px;margin-top:10px"><div class="btn ghost" data-act="close" role="button" tabindex="0">Cerrar</div>');
     
@@ -5558,6 +5578,8 @@ var M77LOGO = {
     if (act === 'staff-pin-go') { var spe = $('#sp-err'); return callS('personalGuardar', { id: t.getAttribute('data-id'), pin: $('#sp-pin').value }, { err: function (r) { spe.textContent = r.error; spe.hidden = false; return true; } }).then(function (r) { if (r.ok) { closeOv(); renderPanel(); toast('Listo. Díselo en persona.'); } }); }
     
     if (act === 'bio-on') return bioOn(t.getAttribute('data-k'));
+    if (act === 'sbio-on') return bioEnroll('s').then(function () { renderPanel(); toast('Listo. El panel se abre con tu huella.'); }, function () { toast('No se activó. Intenta otra vez.'); });
+    if (act === 'sbio-off') { bioOff('s'); renderPanel(); return toast('Listo. El panel ya no se abre con huella.'); }
     if (act === 'bio-ask') return offerBio('c');
     if (act === 'bio-off') { bioOff('c'); closeOv(); return toast('Listo. Tu app se abre sin huella.'); }
     
@@ -5658,7 +5680,7 @@ var M77LOGO = {
     var nm = k === 's' ? who() : (S.user ? primer(S.user.name) : '');
     L.innerHTML = '<div class="lk"><img src="/muelle77/img/m77_mono_trim.png" alt="" class="lkm"><small>' + (k === 's' ? 'PANEL DEL PERSONAL' : 'CLUB DE CLIENTES') + '</small><h2>' + (nm ? 'Hola, ' + esc(nm) : 'Hola') + '</h2>' +
       '<div class="lkb" data-lk="go" role="button" tabindex="0">' + line(P_FP, '#FFF0D8', 44, 1.7) + '</div><p>Toca para abrir con tu huella o tu cara</p>' +
-      '<div class="lkerr" hidden></div><span class="lkalt" data-lk="alt" role="button" tabindex="0">' + (k === 's' ? 'Entrar con mi PIN' : 'Entrar con mi celular y fecha de nacimiento') + '</span></div>';
+      '<div class="lkerr" hidden></div><span class="lkalt" data-lk="alt" role="button" tabindex="0">' + (k === 's' ? ('Entrar con mi clave') : 'Entrar con mi celular y fecha de nacimiento') + '</span></div>';
     L.hidden = false; document.body.classList.add('locked');
     function done() { L.hidden = true; document.body.classList.remove('locked'); if (then) then(); }
     function go2() {
@@ -5683,7 +5705,7 @@ var M77LOGO = {
   // after 2 minutes away the app locks again
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { BIO.hid = Date.now(); return; }
-    if (BIO.hid && Date.now() - BIO.hid > 120000) { BIO.open.c = false; BIO.open.s = false; guard(location.hash.slice(1) || 'inicio'); }
+    if (BIO.hid && Date.now() - BIO.hid > 120000) { BIO.open.c = false; BIO.open.s = false; guard('panel'); }
   });
 
   /* ---------- Demo panel (solo cuando no hay servidor publicado) ---------- */
