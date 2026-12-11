@@ -3673,7 +3673,7 @@ var M77LOGO = {
     if (!r) return;
     if (r.cfg) { S.cfg = r.cfg; LEVELS = S.cfg.levels; setupStamps(); }
     if (r.open !== undefined) S.open = r.open;
-    ;
+    ; // sin sesión: ignora respuestas que llegaron tarde
     if (APP !== 'cliente' && r.staff) {
       S.staff = r.staff; S.admin = true;
       ['kpi', 'log', 'turns', 'wins', 'photos', 'winsToday', 'capDay', 'ia', 'vapid', 'costos', 'costosCfg', 'backup', 'today', 'alerts', 'cfgFull', 'undo', 'ig'].forEach(function (k) { if (r[k] !== undefined) S[k] = r[k]; });
@@ -5150,10 +5150,6 @@ var M77LOGO = {
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-rn">Visitas</label>' + num('c-rn', rc.n) + '</div><div><label class="mini" for="c-rd">Cada cuántos días</label>' + num('c-rd', rc.dias) + '</div></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-rg">Días mínimos entre visitas</label>' + num('c-rg', rc.gap) + '</div><div></div></div>' +
       '<p class="hint">Ejemplo: 3 visitas, cada una dentro de 15 días de la anterior, dan +1 sello. Días mínimos 1 = cuenta una visita por día; 7 = máximo una por semana. Si la racha se corta, empieza otra: no se quitan sellos.</p>' +
-      '<h3>MISIÓN DEL MES</h3><div class="osw pick" id="c-mon"><div data-v="1" class="' + (mi.on ? 'on' : '') + '" style="font-size:12px">Encendida</div><div data-v="0" class="' + (mi.on ? '' : 'on') + '" style="font-size:12px">Apagada</div></div>' +
-      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-mv">Visitas en el mes</label>' + num('c-mv', mi.visitas) + '</div><div><label class="mini" for="c-mm">Consumo del mes</label>' + num('c-mm', mi.monto, '$') + '</div></div>' +
-      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-mp">Premio</label><input class="field" id="c-mp" maxlength="50" value="' + esc(mi.premio || '') + '"></div><div><label class="mini" for="c-mc">Costo del premio</label>' + num('c-mc', mi.costo, '$') + '</div></div>' +
-      '<p class="hint">El premio no puede costar más del 10 % del consumo que pide. Ejemplo: 4 visitas y $100 = cóctel de hasta $10 de costo.</p>' +
       '<h3>COFRE SORPRESA</h3><div class="osw pick" id="c-kon"><div data-v="1" class="' + (ko.on ? 'on' : '') + '" style="font-size:12px">Encendido</div><div data-v="0" class="' + (ko.on ? '' : 'on') + '" style="font-size:12px">Apagado</div></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-kp">Descuento que puede salir</label><input class="field" id="c-kp" maxlength="50" value="' + esc(ko.premio || '') + '"></div><div><label class="mini" for="c-kc">Costo del descuento</label>' + num('c-kc', ko.costo, '$') + '</div></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-kx">Máximo de premios grandes al mes</label>' + num('c-kx', ko.maxMes) + '</div><div></div></div>' +
@@ -5207,7 +5203,6 @@ var M77LOGO = {
     var n = {
       min: v('c-min').replace(',', '.'), marea: v('c-marea'), warn: v('c-warn'),
       rachaOn: on('c-ron'), rachaN: v('c-rn'), rachaDias: v('c-rd'), rachaGap: v('c-rg'),
-      mision: { on: on('c-mon'), visitas: v('c-mv'), monto: v('c-mm').replace(',', '.'), premio: v('c-mp'), costo: v('c-mc').replace(',', '.') },
       cofre: { on: on('c-kon'), premio: v('c-kp'), costo: v('c-kc').replace(',', '.'), maxMes: v('c-kx') },
       vip: { on: on('c-von'), v: [0, 1, 2].map(function (i) { return v('c-vv' + i); }), regalo: v('c-vr'), costo: v('c-vc').replace(',', '.') },
       needs: [0, 1, 2].map(function (i) { return v('c-need' + i); }),
@@ -5263,10 +5258,12 @@ var M77LOGO = {
       '<div class="btn" data-act="salir-c-go" role="button" tabindex="0">Cerrar sesión</div>' + CLOSE('Cancelar') + '</div>');
   }
   function salirClienteGo() {
-    function fin() { LOC.t = null; LOC.snap = null; bioOff('c'); Object.assign(S, emptyMe()); save(); closeOv(); go('registro'); toast('Cerraste sesión. Tus sellos quedan guardados.'); }
-    if (!S.push) return fin();
-    var sbp = pushOk() ? navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).catch(function () { return null; }) : Promise.resolve(null);
-    sbp.then(function (sb) { if (sb) sb.unsubscribe().catch(function () { });  }).then(fin, fin);
+    // primero cierra la sesión aquí (al instante); luego, de fondo, apaga los avisos con el código viejo
+    var t0 = LOC.t, push = S.push;
+    LOC.t = null; LOC.snap = null; bioOff('c'); Object.assign(S, emptyMe()); save(); closeOv(); go('registro'); toast('Cerraste sesión. Tus sellos quedan guardados.');
+    if (!push || !t0) return;
+    try {  } catch (e) { }
+    if (pushOk()) navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (sb) { if (sb) sb.unsubscribe(); }).catch(function () { });
   }
 
   /* ---------- (37) mis fotos: permisos y eliminar ---------- */
