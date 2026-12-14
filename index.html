@@ -1188,6 +1188,22 @@ body .fin .e2 i{font-size:10px;line-height:1.2;margin-top:3px;white-space:normal
 #s-fotos .fgrid .votes{display:inline-flex;align-items:center;gap:4px}
 #s-fotos .fgrid .vbtn{cursor:pointer;opacity:.6}
 #s-fotos .fgrid .vbtn.on{opacity:1;color:#FF8A6B}
+/* 13-dic-2026: tarjeta corta de la foto cuando ya conectó su Instagram */
+#s-fotos .fcomp,.fcomp{margin-top:12px;padding:14px 16px}.fcomp b{display:block;font:600 16px/1.3 'Josefin Sans';color:#072E43}.fcomp.ok b{color:#3E8E6E}.fcomp span{display:block;font:500 12.5px/1.45 'DM Sans';color:#6A7C86;margin-top:4px}.fcomp .flink{color:#C8553D;font-weight:700;margin-top:8px;cursor:pointer}
+/* 13-dic-2026: felicitación de cumpleaños al abrir la app */
+.bdv small{display:block;font:700 11px/1 'DM Sans';letter-spacing:2px;color:#C8553D;margin-top:4px}.bdv h2{margin:6px 0 10px}
+.bdcake{font-size:64px;line-height:1;animation:cofshake .6s ease-in-out 3}
+.bdgift{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#FFE7A3,#F5C04A);border-radius:999px;padding:10px 18px;margin:2px 0 6px;box-shadow:0 6px 18px rgba(214,154,30,.35)}
+.bdgift b{font:700 20px 'Josefin Sans';color:#5A3D00}.bdgift span{font:600 13px 'DM Sans';color:#7A5200}
+/* 13-dic-2026: Guardar por tarjeta y Deshacer pequeño centrado */
+.cfg .cs-save{margin-top:14px}.cfg .cs-save .btn{margin-top:0}
+.cfg .cs-q{background:#FFF4E2;border:1px solid #EBCF9F;border-radius:14px;padding:12px 14px;font:500 13px/1.4 'DM Sans';color:#072E43}
+.cfg .cs-q b{font:700 14px 'Josefin Sans'}.cfg .cs-q ul{margin:6px 0 10px 18px;padding:0}.cfg .cs-q li{margin:3px 0}
+.cfg .cs-q .row2 .btn{margin:0}
+.cfg details.cs.dirty>summary .ct b:after{content:' · sin guardar';font:600 11px 'DM Sans';color:#B4553A}
+.cfg .cfg-undo{margin:18px 0 6px;text-align:center;font:500 12px/1.4 'DM Sans';color:#6A7C86}
+.cfg .cfg-undo span{display:inline-block;color:#0F4562;font-weight:700;text-decoration:underline;cursor:pointer}
+.cfg .cfg-undo small{display:block;font-size:11px}
 
 </style>
 </head><body>
@@ -4043,6 +4059,8 @@ var M77LOGO = {
       '<p class="t">' + (nueva ? '<b>' + esc(insNom(b)) + '</b>. ' + (medF(b, b.lvl) ? 'Te regalamos <b>' + fTxt(medF(b, b.lvl)) + '</b>. ' : '') : '') + (b.tiers ? (b.lvl >= 3 ? '¡La tienes en oro! Lo más alto.' : b.lvl ? 'Siguiente: ' + TIER[b.lvl + 1] + '.' : 'Aún no la tienes.') : esc(b.d) + '. ' + (b.on ? '' : 'Aún no la tienes.') + ' Medalla ' + RAR[b.rar].toLowerCase() + '.' + (medF(b) && !nueva ? ' Da ' + fTxt(medF(b)) + '.' : '')) + '</p>' + tiers + prog +
       (b.on ? '<div class="btn" data-act="ins-share" data-id="' + b.id + '" role="button" tabindex="0">Compartir en mis historias</div>' : '') + '<div class="btn ghost" data-act="close" role="button" tabindex="0">Listo</div></div>');
   }
+  // 13-dic-2026 (Fabricio): el día de su cumpleaños, al abrir la app se le abre una felicitación con su regalo (una vez al año)
+
   // avisa cada medalla nueva o que sube de nivel (la primera vez solo guarda las que ya tenía)
   
   // imagen 1080x1920 de la medalla para la historia de Instagram (con @muelle.77 para que nos etiqueten)
@@ -5299,7 +5317,7 @@ var M77LOGO = {
   }
   function gamesRedraw() { $('#c-games').innerHTML = gamesEdHtml(GED); }
   // sorpresas del cofre (13-dic-2026): cada una con su interruptor; la de 1 ficha siempre queda prendida
-  var KED = [], KTIPO = [['fichas', 'Fichas'], ['sello', 'Sellos'], ['premio', 'Premio en caja']];
+  var KED = [], KTIPO = [['fichas', 'Fichas'], ['sello', 'Sellos'], ['premio', 'Premio en caja'], ['descuento', 'Descuento %']];
   function kedHtml() {
     var tot = KED.reduce(function (a, x) { return a + (x.on || x.fijo ? Math.max(0, +x.chance || 0) : 0); }, 0);
     return KED.map(function (x, i) {
@@ -5307,21 +5325,23 @@ var M77LOGO = {
       return '<div class="kit' + (on ? '' : ' off') + '"><div class="kh"><input class="field" id="k-n' + i + '" maxlength="40" placeholder="Nombre, ej. Postre gratis" value="' + esc(x.n || '') + '" aria-label="Nombre de la sorpresa ' + (i + 1) + '">' +
         (x.fijo ? '<span class="ksw on fx" title="Siempre prendida">Siempre</span>' : '<span class="ksw' + (on ? ' on' : '') + '" data-act="k-sw" data-i="' + i + '" role="switch" aria-checked="' + on + '" tabindex="0"><i></i></span>') + '</div>' +
         '<div class="row2" style="grid-template-columns:1.3fr 1fr;margin-top:6px"><div><label class="mini" for="k-t' + i + '">Tipo</label>' + (x.fijo ? '<input class="field" value="Fichas" disabled id="k-t' + i + '">' : '<select class="field" id="k-t' + i + '" data-k="tipo">' + KTIPO.map(function (t) { return '<option value="' + t[0] + '"' + (x.tipo === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>') + '</div>' +
-        (x.tipo === 'premio' ? '<div><label class="mini" for="k-c' + i + '">Te cuesta</label><div class="pre"><span>$</span><input class="field" id="k-c' + i + '" inputmode="decimal" value="' + (x.costo || 0) + '"></div></div>' : '<div><label class="mini" for="k-v' + i + '">Cuántos</label><input class="field" id="k-v' + i + '" inputmode="numeric" value="' + (x.v || 1) + '"></div>') + '</div>' +
+        (x.tipo === 'premio' ? '<div><label class="mini" for="k-c' + i + '">Te cuesta</label><div class="pre"><span>$</span><input class="field" id="k-c' + i + '" inputmode="decimal" value="' + (x.costo || 0) + '"></div></div>' : x.tipo === 'descuento' ? '<div><label class="mini" for="k-v' + i + '">Descuento (%)</label><input class="field" id="k-v' + i + '" inputmode="numeric" value="' + (+x.v >= 5 ? x.v : 10) + '"></div>' : '<div><label class="mini" for="k-v' + i + '">Cuántos</label><input class="field" id="k-v' + i + '" inputmode="numeric" value="' + (x.v || 1) + '"></div>') + '</div>' +
+        (x.tipo === 'descuento' ? '<div class="row2" style="margin-top:6px"><div><label class="mini" for="k-c' + i + '">Te cuesta (aprox.)</label><div class="pre"><span>$</span><input class="field" id="k-c' + i + '" inputmode="decimal" value="' + (x.costo === undefined || x.costo === '' ? 2 : x.costo) + '"></div></div><p class="hint" style="margin:0;align-self:end">Código para la próxima cuenta desde la factura mínima. Vale 15 días.</p></div>' : '') +
         '<div class="row2" style="margin-top:6px"><div><label class="mini" for="k-p' + i + '">Sale de cada 100</label><input class="field" id="k-p' + i + '" inputmode="numeric" value="' + (x.chance || 0) + '"></div><div><label class="mini" for="k-m' + i + '">Máximo al mes</label><input class="field" id="k-m' + i + '" inputmode="numeric" placeholder="Sin tope" value="' + (+x.max ? x.max : '') + '"' + (x.tipo === 'fichas' ? ' disabled' : '') + '></div></div>' +
         '<div class="kf"><span>' + (on ? 'Hoy sale ' + pct + ' de cada 100 cofres' : 'Apagada: no sale') + '</span>' + (x.fijo ? '' : '<span data-act="k-del" data-i="' + i + '" role="button" tabindex="0" class="kdel">Eliminar</span>') + '</div></div>';
     }).join('') + (KED.length < 8 ? '<div class="btn ghost" data-act="k-add" role="button" tabindex="0" style="margin-top:8px">+ Agregar sorpresa</div>' : '') +
       '<p class="hint" id="k-avg">' + kedAvg() + '</p>';
   }
   function kedAvg() {
-    var tot = 0, c = 0; KED.forEach(function (x) { if (!(x.on || x.fijo)) return; var w = Math.max(0, +x.chance || 0); tot += w; if (x.tipo === 'premio') c += w * (+String(x.costo).replace(',', '.') || 0); });
+    var tot = 0, c = 0; KED.forEach(function (x) { if (!(x.on || x.fijo)) return; var w = Math.max(0, +x.chance || 0); tot += w; if (x.tipo === 'premio' || x.tipo === 'descuento') c += w * (+String(x.costo).replace(',', '.') || 0); });
     return 'Cada cofre te cuesta en promedio <b>' + money(tot ? c / tot : 0) + '</b> (sin contar fichas y sellos). Las sorpresas con costo dejan de salir al llegar a su máximo, al tope del mes o al tope de Control de costos; entonces sale +1 ficha.';
   }
   function kedLeer() {
     function v(id) { var e = $('#' + id); return e ? (e.value || '').trim() : ''; }
     return KED.map(function (x, i) {
       var tipo = x.fijo ? 'fichas' : (v('k-t' + i) || x.tipo);
-      return Object.assign({}, x, { n: v('k-n' + i), tipo: tipo, v: tipo === 'premio' ? 1 : (+v('k-v' + i) || x.v || 1), costo: tipo === 'premio' ? (v('k-c' + i) || x.costo || 0) : 0, chance: v('k-p' + i), max: tipo === 'fichas' ? 0 : (+v('k-m' + i) || 0) });
+      var vv = tipo === 'premio' ? 1 : (+v('k-v' + i) || x.v || 1); if (tipo === 'descuento' && x.tipo !== 'descuento') vv = 10;
+      return Object.assign({}, x, { n: v('k-n' + i), tipo: tipo, v: vv, costo: tipo === 'premio' || tipo === 'descuento' ? (v('k-c' + i) || (tipo === 'descuento' && x.tipo !== 'descuento' ? 2 : x.costo) || 0) : 0, chance: v('k-p' + i), max: tipo === 'fichas' ? 0 : (+v('k-m' + i) || 0) });
     });
   }
   function kedRefresh() {
@@ -5338,10 +5358,10 @@ var M77LOGO = {
     var c = S.cfg, T = c.tiers && !Array.isArray(c.tiers) ? c.tiers : { paso: 15, max: 3 }, gOn = (c.games || []).filter(function (g) { return g.on; }).length;
     var kOn = (ko.items || []).filter(function (x) { return x.on || x.fijo; }).length;
     var G = {
-      sellos: ['🎟️', 'Sellos', (c.tiersOn ? '1 sello cada ' + money(T.paso) : '1 por factura') + ' · vencen a los ' + c.marea + ' días'],
+      sellos: ['🎟️', 'Sellos', (c.tiersOn ? '1 sello cada ' + money(T.paso) : '1 por factura') + ' · vencen a los ' + Math.max(1, Math.round((+c.marea || 180) / 30)) + ' meses sin venir'],
       racha: ['🔥', 'Racha', rc.on ? 'Encendida · ' + rc.n + ' visitas = +1 sello' : 'Apagada'],
       cofre: ['🎁', 'Cofre sorpresa', ko.on ? 'Encendido · ' + kOn + ' sorpresa' + (kOn === 1 ? '' : 's') + ' prendida' + (kOn === 1 ? '' : 's') : 'Apagado'],
-      ranking: ['🏆', 'Ranking del mes', (FF.rank || {}).on !== false ? 'Visible · premio: ' + ((FF.rank || {}).premio || '') : 'Oculto para los clientes'],
+      ranking: ['🏆', 'Ranking del mes', (FF.rank || {}).on !== false ? 'Visible · premio: ' + ((FF.rank || {}).tipo === 'fichas' ? ((+(FF.rank || {}).fichas || 10) + ' fichas') : ((FF.rank || {}).premio || '')) : 'Oculto para los clientes'],
       vip: ['👑', 'Club VIP', vi.on ? 'Encendido · ' + vi.niveles.map(function (x) { return x.n + ' ' + x.v; }).join(', ') : 'Apagado'],
       fichas: ['🪙', 'Fichas', 'Cuántas da cada acción y regalos'],
       juegos: ['🎯', 'Juegos y premios', gOn + ' juego' + (gOn === 1 ? '' : 's') + ' prendido' + (gOn === 1 ? '' : 's') + ' · ' + c.play.from + ' a ' + c.play.to],
@@ -5364,6 +5384,65 @@ var M77LOGO = {
       }
       if (cur) cur.appendChild(el);
     });
+    // 13-dic-2026 (Fabricio): cada tarjeta tiene su «Guardar», solo cuando cambió algo, con confirmación
+    Object.keys(made).forEach(function (k) {
+      var d = made[k];
+      $('.cb', d).insertAdjacentHTML('beforeend', '<div class="cs-save" hidden><div class="cs-q" hidden></div><div class="btn" data-act="cs-save" role="button" tabindex="0">Guardar cambios</div></div>');
+      d.addEventListener('toggle', function () { if (!d.open && cfgCambios(d).length) toast('Tienes cambios sin guardar en ' + $('.ct b', d).textContent + '.'); });
+    });
+    cfgTrack(box);
+  }
+  function cfgLabel(el, d) {
+    var id = el.id, lb = id && $('label[for="' + id + '"]', d);
+    if (lb) return lb.textContent.trim();
+    var row = el.closest('.lvrow'); if (row) { var t = row.querySelector('span,b'); if (t) return t.textContent.trim(); }
+    var prev = el.previousElementSibling; if (prev && prev.classList.contains('mini')) return prev.textContent.trim();
+    return $('.ct b', d).textContent;
+  }
+  function cfgSnap(d) {
+    var out = [], kit = {}, seen = {};
+    $$('input,select,textarea,.osw.pick', $('.cb', d)).forEach(function (el) {
+      if (el.type === 'hidden' || el.closest('.cs-save')) return;
+      var v = el.classList.contains('osw') ? $$('.on', el).map(function (x) { return x.textContent.trim(); }).join(', ') : (el.type === 'checkbox' ? (el.checked ? 'sí' : 'no') : String(el.value || '').trim());
+      var grp = el.closest('#c-kit') ? 'Sorpresas del cofre' : el.closest('#c-games') ? 'Juegos del local' : el.closest('#c-pd') ? 'Días de juegos' : '';
+      if (grp) { kit[grp] = (kit[grp] || '') + '|' + v; return; }
+      if (el.closest('.osw.pick') && !el.classList.contains('osw')) return;
+      var key = el.id || ('x' + out.length); if (seen[key]) return; seen[key] = 1;
+      out.push({ k: key, l: cfgLabel(el, d), v: v });
+    });
+    Object.keys(kit).forEach(function (g) { out.push({ k: g, l: g, v: kit[g], grp: 1 }); });
+    return out;
+  }
+  function cfgCambios(d) {
+    if (!d._ov) return [];
+    var A = {}; d._ov.forEach(function (x) { A[x.k] = x; });
+    var r = [];
+    cfgSnap(d).forEach(function (x) {
+      var o = A[x.k]; if (o && o.v === x.v) return;
+      if (x.grp) r.push(x.l + ': cambiaron'); else r.push(x.l + ': ' + (o ? (o.v || '—') : '—') + ' → ' + (x.v || '—'));
+    });
+    return r;
+  }
+  function cfgTrack(box) {
+    $$('details.cs', box).forEach(function (d) { d._ov = cfgSnap(d); });
+    function mark(e) {
+      var d = e.target.closest && e.target.closest('details.cs'); if (!d || e.target.closest('.cs-save')) return;
+      setTimeout(function () {
+        var ch = cfgCambios(d).length > 0, sv = $('.cs-save', d);
+        d.classList.toggle('dirty', ch); sv.hidden = !ch;
+        if (!ch) { $('.cs-q', d).hidden = true; $('[data-act="cs-save"]', d).hidden = false; }
+      }, 30);
+    }
+    ['input', 'change', 'click'].forEach(function (ev) { box.addEventListener(ev, mark); });
+  }
+  function csSave(btn) {
+    var d = btn.closest('details.cs'), ch = cfgCambios(d), q = $('.cs-q', d);
+    // se guarda todo junto: si otra tarjeta quedó con cambios sin guardar, también se muestran
+    $$('#ov-qr details.cs').forEach(function (o) { if (o !== d) cfgCambios(o).forEach(function (x) { ch.push($('.ct b', o).textContent + ' › ' + x); }); });
+    if (!ch.length) { $('.cs-save', d).hidden = true; return; }
+    q.innerHTML = '<b>¿Guardar estos cambios?</b><ul>' + ch.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<div class="row2"><div class="btn ghost" data-act="cs-no" role="button" tabindex="0">Cancelar</div><div class="btn" data-act="cs-ok" role="button" tabindex="0">Sí, guardar</div></div>';
+    q.hidden = false; btn.hidden = true;
   }
   function kedRedraw() { KED = kedLeer(); $('#c-kit').innerHTML = kedHtml(); }
   function openCfg() {
@@ -5379,23 +5458,26 @@ var M77LOGO = {
     }).join('');
     var F = S.cfgFull || c, T = tiersOn() ? c.tiers : (c.tiers && !Array.isArray(c.tiers) ? c.tiers : { paso: 15, max: 3 });
     sheet('ov-qr', '<div class="cfg"><h2>Ajustes del programa</h2><p class="t">Solo los socios pueden cambiarlos. Cada cambio queda en el registro y los clientes ven en su campana los que los tocan.</p>' +
-      (S.undo ? '<div class="btn ghost2" data-act="cfg-undo" role="button" tabindex="0" style="margin-top:10px">Deshacer el último cambio (' + esc(S.undo.who) + ', ' + esc(S.undo.at) + ')</div>' : '') +
-      '<h3>SELLOS</h3><div class="row2"><div><label class="mini" for="c-min">Factura mínima</label>' + num('c-min', c.min, '$') + '</div><div><label class="mini" for="c-marea">Vencen tras (días sin venir)</label>' + num('c-marea', c.marea) + '</div></div>' +
+      '<h3>SELLOS</h3><div class="row2"><div><label class="mini" for="c-min">Factura mínima</label>' + num('c-min', c.min, '$') + '</div><div><label class="mini" for="c-marea">Vencen tras (meses sin venir)</label>' + num('c-marea', Math.max(1, Math.round((+c.marea || 180) / 30))) + '</div></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-warn">Avisar antes (días)</label>' + num('c-warn', c.warn) + '</div><div></div></div>' +
-      '<p class="hint">180 días = 6 meses. Cada consumo renueva los sellos.</p>' +
+      '<p class="hint">Si el cliente no viene en ese tiempo, pierde sus sellos. Cada consumo renueva el plazo. De 1 a 24 meses.</p>' +
       '<h3>RACHA (+1 SELLO POR VOLVER)</h3><div class="osw pick" id="c-ron"><div data-v="1" class="' + (rc.on ? 'on' : '') + '" style="font-size:12px">Encendida</div><div data-v="0" class="' + (rc.on ? '' : 'on') + '" style="font-size:12px">Apagada</div></div>' +
-      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-rn">Visitas</label>' + num('c-rn', rc.n) + '</div><div><label class="mini" for="c-rd">Cada cuántos días</label>' + num('c-rd', rc.dias) + '</div></div>' +
-      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-rg">Días mínimos entre visitas</label>' + num('c-rg', rc.gap) + '</div><div></div></div>' +
-      '<p class="hint">Ejemplo: 3 visitas, cada una dentro de 15 días de la anterior, dan +1 sello. Días mínimos 1 = cuenta una visita por día; 7 = máximo una por semana. Si la racha se corta, empieza otra: no se quitan sellos.</p>' +
+      '<label class="mini" for="c-rn" style="margin-top:8px;display:block">Visitas seguidas para ganar +1 sello</label>' + num('c-rn', rc.n) +
+      '<label class="mini" for="c-rd" style="margin-top:8px;display:block">Máximo de días entre visitas (si pasa, la racha empieza de nuevo)</label>' + num('c-rd', rc.dias) +
+      '<label class="mini" for="c-rg" style="margin-top:8px;display:block">Cada cuántos días puede contar una visita (1 = una por día, 7 = una por semana)</label>' + num('c-rg', rc.gap) +
+      '<p class="hint">Ejemplo: con 3 visitas y 15 días, el cliente debe venir al menos una vez cada 15 días; a la tercera visita gana +1 sello. Si deja pasar más de 15 días, la racha empieza otra vez (no se le quitan sellos).</p>' +
       '<h3>COFRE SORPRESA</h3><div class="osw pick" id="c-kon"><div data-v="1" class="' + (ko.on ? 'on' : '') + '" style="font-size:12px">Encendido</div><div data-v="0" class="' + (ko.on ? '' : 'on') + '" style="font-size:12px">Apagado</div></div>' +
       '<p class="hint">Un cofre por día con visita. Adentro, el cliente ve la lista de sorpresas prendidas (sin porcentajes).</p>' +
       '<div id="c-kit">' + ((KED = (ko.items || []).map(function (x) { return Object.assign({}, x); })), kedHtml()) + '</div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-kx">Tope de sorpresas con costo al mes</label>' + num('c-kx', ko.maxMes) + '</div><div></div></div>' +
       '<h3>RANKING DEL MES</h3><div class="osw pick" id="c-rkon"><div data-v="1" class="' + (rk.on !== false ? 'on' : '') + '" style="font-size:12px">Visible</div><div data-v="0" class="' + (rk.on !== false ? '' : 'on') + '" style="font-size:12px">Oculto</div></div>' +
       '<p class="hint">Visible: los clientes ven su puesto, el podio y la cuenta regresiva, y reciben el aviso cuando alguien los pasa. Oculto: no ven nada, pero los sellos del mes se siguen contando.</p>' +
+      '<label class="mini" style="margin-top:8px">Tipo de premio</label><div class="osw pick" id="c-rkt"><div data-v="plato" class="' + (rk.tipo === 'fichas' ? '' : 'on') + '" style="font-size:12px">Plato o bebida</div><div data-v="fichas" class="' + (rk.tipo === 'fichas' ? 'on' : '') + '" style="font-size:12px">Fichas</div></div>' +
+      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-rkf">Si son fichas, cuántas</label>' + num('c-rkf', +rk.fichas || 10) + '</div><div></div></div>' +
+      '<p class="hint">Plato o bebida: el ganador recibe un código para canjear en caja. Fichas: le llegan solas a su app el día 1, sin pasar por caja.</p>' +
       '<label class="mini" for="c-rkp">Premio para el primero del mes</label><input class="field" id="c-rkp" maxlength="50" placeholder="Ej.: Postre de la casa" value="' + esc(rk.premio || '') + '">' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-rkc">Costo del premio (opcional)</label>' + num('c-rkc', +rk.costo ? rk.costo : 0, '$') + '</div><div></div></div>' +
-      '<p class="hint">El día 1, el que más sellos sumó el mes anterior recibe el premio como código en su app y el ranking empieza de cero.</p>' +
+      '<p class="hint">El día 1 gana el que más sellos sumó el mes anterior y el ranking empieza de cero.</p>' +
       '<h3>SELLOS SEGÚN EL VALOR DE LA FACTURA</h3><div class="osw pick" id="c-ton"><div data-v="1" class="' + (tiersOn() ? 'on' : '') + '" style="font-size:12px">Por cada monto</div><div data-v="0" class="' + (tiersOn() ? '' : 'on') + '" style="font-size:12px">1 por factura</div></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-tpaso">1 sello por cada</label>' + num('c-tpaso', T.paso, '$') + '</div><div><label class="mini" for="c-tmax">Máximo por factura</label>' + num('c-tmax', T.max) + '</div></div>' +
       '<p class="hint">Justo para todos: cada ' + money(T.paso) + ' vale lo mismo para cualquier cliente y dividir la cuenta no da sellos extra. Si alguien divide la cuenta en el tope, te avisamos en «Lo de hoy».</p>' +
@@ -5404,8 +5486,11 @@ var M77LOGO = {
       '<h3>SALA DE JUEGOS (HORARIO)</h3><div class="row2"><div><label class="mini" for="c-pf">Desde</label><input class="field" id="c-pf" type="time" value="' + c.play.from + '"></div><div><label class="mini" for="c-pt">Hasta</label><input class="field" id="c-pt" type="time" value="' + c.play.to + '"></div></div>' +
       '<div class="osw pick multi" id="c-pd" style="gap:5px">' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<div data-v="' + d + '" class="' + (c.play.days.indexOf(d) >= 0 ? 'on' : '') + '" style="padding:8px 0;font-size:12px">' + DAYN[d].slice(0, 2).toUpperCase() + '</div>'; }).join('') + '</div>' +
       '<p class="hint">Fuera de este horario los juegos se cierran, para no descuidar las horas pico.</p>' +
-      '<h3>FICHAS POR ACCIÓN</h3>' + c.earn.map(function (e, i) { return '<div class="lvrow" style="grid-template-columns:1fr 72px"><span style="font:600 13px/1.3 DM Sans;color:#072E43">' + esc(e.id === 'visita' ? 'Fichas por cada monto de la factura (visita)' : e.name) + '</span>' + num('c-e' + i, e.f) + '</div>'; }).join('') +
-      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-vfp">Visita: 1 ficha por cada</label>' + num('c-vfp', (FF.visitaF || {}).paso === undefined ? 5 : FF.visitaF.paso, '$') + '</div><div><label class="mini" for="c-vfm">Máximo por visita</label>' + num('c-vfm', (FF.visitaF || {}).max || 5) + '</div></div>' +
+      '<h3>FICHAS POR ACCIÓN</h3>' + c.earn.map(function (e, i) {
+        // 13-dic-2026 (Fabricio): la visita no lleva casilla aquí; se maneja solo con «1 ficha por cada $» y el máximo (abajo)
+        if (e.id === 'visita') return '<input type="hidden" id="c-e' + i + '" value="' + (+e.f || 1) + '">';
+        return '<div class="lvrow" style="grid-template-columns:1fr 72px"><span style="font:600 13px/1.3 DM Sans;color:#072E43">' + esc(e.name) + '</span>' + num('c-e' + i, e.f) + '</div>'; }).join('') +
+      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-vfp">Por consumo: 1 ficha por cada</label>' + num('c-vfp', (FF.visitaF || {}).paso === undefined ? 5 : FF.visitaF.paso, '$') + '</div><div><label class="mini" for="c-vfm">Máximo de fichas por visita</label>' + num('c-vfm', (FF.visitaF || {}).max || 5) + '</div></div>' +
       '<p class="hint">Ej.: con $5 y máximo 5, una factura de $15 da 3 fichas y una de $25 o más da 5. Una vez al día.</p>' +
       '<h3>JUEGOS DEL LOCAL</h3><div id="c-games">' + gamesEdHtml(GED = c.games.map(function (g) { return Object.assign({}, g); })) + '</div>' +
       '<h3>CONTROL DE PREMIOS</h3><div class="row2"><div><label class="mini" for="c-cd">Premios por día (todo el local)</label>' + num('c-cd', c.capDay) + '</div><div><label class="mini" for="c-cw">Premios por cliente a la semana</label>' + num('c-cw', c.capWeek) + '</div></div>' +
@@ -5413,44 +5498,33 @@ var M77LOGO = {
       '<p class="hint">Cada premio queda con el nombre de quien lo registró. Si lo registra un socio, no hace falta video.</p>' +
       '<h3>REGALAR FICHAS</h3><div class="row2"><div class="osw pick" id="c-gon" style="margin:0"><div data-v="1" class="' + (c.giftOn ? 'on' : '') + '" style="font-size:12px">Permitido</div><div data-v="0" class="' + (c.giftOn ? '' : 'on') + '" style="font-size:12px">Apagado</div></div><div><label class="mini" for="c-gmax">Regalos por persona al mes</label>' + num('c-gmax', c.giftMax) + '</div></div>' +
       '<p class="hint">Solo a clientes registrados. Las fichas recibidas no se pueden volver a regalar y vencen en su misma fecha.</p>' +
-      '<h3>CUMPLEAÑOS</h3><p class="hint">Regalo: <b>' + esc(c.bday) + '</b> que llegan solas cuando el cliente suma sellos en la semana de su cumpleaños (una vez al año). El personal no entrega nada. Cambia la cantidad en «Fichas › Ven en la semana de tu cumpleaños».</p>' +
-      '<h3>CONCURSO DE FOTOS</h3><label class="mini" for="c-ftema">Tema del mes</label><input class="field" id="c-ftema" maxlength="50" value="' + esc(c.fotoTema || '') + '">' +
+      '<h3>CONCURSO DE FOTOS</h3><div class="osw pick" id="c-fon" style="margin-bottom:8px"><div data-v="1" class="' + (c.extras && c.extras.fotoMes ? 'on' : '') + '" style="font-size:12px">Encendido</div><div data-v="0" class="' + (c.extras && c.extras.fotoMes ? '' : 'on') + '" style="font-size:12px">Apagado</div></div><label class="mini" for="c-ftema">Tema del mes</label><input class="field" id="c-ftema" maxlength="50" value="' + esc(c.fotoTema || '') + '">' +
       '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-fplato">Premio a la foto más votada</label><input class="field" id="c-fplato" maxlength="50" value="' + esc(c.fotoPlato || '') + '"></div><div></div></div><p class="hint">Gana la foto con más votos del mes: recibe el premio como código en su app y lo canjea en caja. Para votar, los amigos se registran en la app.</p>' +
-      cfgIa() +
       '<h3>TARJETAS DE REGALO</h3><div class="row2" style="grid-template-columns:1fr 1fr 1fr">' + c.gifts.map(function (g, i) { return num('c-gift' + i, g, '$'); }).join('') + '</div>' +
       '<label class="mini" for="c-wa" style="margin-top:8px;display:block">WhatsApp del Muelle (aquí piden la cuenta)</label><input class="field" id="c-wa" inputmode="numeric" maxlength="10" value="' + esc(c.wa) + '">' +
       '<p class="hint">Se pagan por transferencia o en efectivo en caja. El código se crea cuando confirman el pago.</p>' +
       '<h3>SEGURIDAD</h3><label class="mini" for="c-mails">Correos de los socios (errores y resumen de los lunes)</label><input class="field" id="c-mails" type="email" multiple maxlength="300" placeholder="Si lo dejas vacío, llega al dueño de la hoja" value="' + esc(F.correos || '') + '">' +
       '<label class="mini" for="c-facv" style="margin-top:8px;display:block">Marcar «Revisar» si el número de factura es menor que la última por más de</label>' + num('c-facv', F.facVentana || 300) +
       '<p class="hint">Así se detectan facturas viejas o inventadas. Cada lunes también te mostramos 10 facturas al azar para comparar con el sistema de facturación.</p>' +
-      (c.extras ? '<h3>MÁS OPCIONES PARA LOS CLIENTES</h3><p class="hint" style="margin-top:0">La app simple las tiene apagadas. Si prendes una, vuelve a aparecer en la app de los clientes; nada se borró.</p>' +
-        [['album', 'Álbum de sellos coleccionables'], ['fotoMes', 'Foto del mes con votos y concurso'], ['fichasRegalo', 'Regalar fichas a otro cliente'], ['historias', 'Fichas por historias, reels y «Crea tu imagen» sueltos']].map(function (x) {
-          return '<label class="xrow"><input type="checkbox" id="c-x-' + x[0] + '"' + (c.extras[x[0]] ? ' checked' : '') + '><span>' + x[1] + '</span></label>';
-        }).join('') : '') +
       '<div class="err" id="c-err" hidden style="margin-top:12px;font:600 12.5px DM Sans;color:#B4553A"></div>' +
-      '<div class="btn" data-act="cfg-save" role="button" tabindex="0">Guardar cambios</div>' +
+      '<div class="btn cfg-all" data-act="cfg-save" role="button" tabindex="0" hidden>Guardar cambios</div>' +
+      (S.undo ? '<p class="cfg-undo"><span data-act="cfg-undo" role="button" tabindex="0">Deshacer el último cambio</span><small>' + esc(S.undo.who) + ', ' + esc(S.undo.at) + '</small></p>' : '') +
       '<div class="btn ghost" data-act="logout" role="button" tabindex="0">Cerrar sesión del panel</div></div>');
     cfgCards(FF, rc, ko, vi);
     var kit = $('#c-kit');
     if (kit) { kit.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') kedRedraw(); }); kit.addEventListener('input', kedRefresh); }
   }
-  function cfgIa() {
-    var I = S.ia; if (!I) return '';
-    return '<h3>CREA TU IMAGEN (IA)</h3><div class="osw pick" id="c-ion"><div data-v="1" class="' + (I.on ? 'on' : '') + '" style="font-size:12px">Encendida</div><div data-v="0" class="' + (I.on ? '' : 'on') + '" style="font-size:12px">Apagada</div></div>' +
-      '<div class="row2" style="margin-top:8px"><div><label class="mini" for="c-in">Imágenes por cliente (1 o 2)</label>' + '<input class="field" id="c-in" inputmode="numeric" value="' + I.n + '"></div><div><label class="mini" for="c-itope">Tope de imágenes al mes</label><input class="field" id="c-itope" inputmode="numeric" value="' + I.tope + '"></div></div>' +
-      '<p class="hint">Este mes: <b>' + I.mes + ' de ' + I.tope + '</b> imágenes (unos $' + (I.mes * 0.034).toFixed(2) + '). ' + (I.key ? 'Clave de Gemini conectada.' : '<b style="color:#B4553A">Falta pegar la clave de Gemini en el servidor.</b>') + ' Cada imagen cuesta unos $0,034.</p>' +
-      '<label class="mini" for="c-iesc">Fondos (uno por línea, en inglés). La IA elige el que va con la foto.</label><textarea class="field" id="c-iesc" rows="6" style="height:auto;padding:10px 12px;font:500 12.5px/1.4 DM Sans">' + esc(I.escenas.join('\n')) + '</textarea>';
-  }
+  
   function saveCfg(force) {
     function v(id) { return ($('#' + id).value || '').trim(); }
     function on(id) { return !!$('#' + id + ' .on[data-v="1"]'); }
     var err = $('#c-err'), c = S.cfg;
     var n = {
-      min: v('c-min').replace(',', '.'), marea: v('c-marea'), warn: v('c-warn'),
+      min: v('c-min').replace(',', '.'), marea: (/^\d+$/.test(v('c-marea')) ? String(+v('c-marea') * 30) : v('c-marea')), warn: v('c-warn'),
       rachaOn: on('c-ron'), rachaN: v('c-rn'), rachaDias: v('c-rd'), rachaGap: v('c-rg'),
       cofre: { on: on('c-kon'), maxMes: v('c-kx'), items: kedLeer().map(function (x) { return { id: x.id, n: x.n, tipo: x.tipo, v: x.v, chance: x.chance, costo: String(x.costo).replace(',', '.'), max: x.max, on: !!(x.on || x.fijo) }; }) },
       videoMesero: on('c-vm'),
-      rank: { on: on('c-rkon'), premio: v('c-rkp'), costo: v('c-rkc').replace(',', '.') || 0 },
+      rank: { on: on('c-rkon'), premio: v('c-rkp'), costo: v('c-rkc').replace(',', '.') || 0, tipo: (($('#c-rkt .on') || {}).getAttribute ? $('#c-rkt .on').getAttribute('data-v') : 'plato'), fichas: v('c-rkf') || 10 },
       needs: [0, 1, 2].map(function (i) { return v('c-need' + i); }),
       gifts: [0, 1, 2].map(function (i) { return v('c-gift' + i); }),
       play: { days: $$('#c-pd .on').map(function (x) { return +x.getAttribute('data-v'); }), from: v('c-pf'), to: v('c-pt') },
@@ -5459,7 +5533,8 @@ var M77LOGO = {
       capDay: v('c-cd'), capWeek: v('c-cw'), giftOn: on('c-gon'), giftMax: v('c-gmax'), wa: v('c-wa'), firstDouble: on('c-fd'), fotoTema: v('c-ftema'), fotoPlato: v('c-fplato'), fotoGana: 'plato',
       tiersOn: on('c-ton'), tierPaso: v('c-tpaso').replace(',', '.'), tierMax: v('c-tmax'), correos: v('c-mails'), facVentana: v('c-facv')
     };
-    if ($('#c-x-album')) { n.extras = {}; ['album', 'fotoMes', 'fichasRegalo', 'historias'].forEach(function (k) { n.extras[k] = $('#c-x-' + k).checked; }); }
+    // 13-dic-2026 (Fabricio): sin «Más opciones»: el concurso se prende en su tarjeta, regalar fichas sigue al interruptor de Fichas; álbum e IA quedan apagados
+    if (c.extras) n.extras = { album: false, fotoMes: on('c-fon'), fichasRegalo: on('c-gon'), historias: false };
     if ($('#c-ion')) n.ia = { on: on('c-ion'), n: v('c-in'), tope: v('c-itope'), escenas: v('c-iesc').split('\n') };
     callS('ajustesGuardar', { cfg: n, confirmar: !!force }, { err: function (r) {
       err.innerHTML = esc(r.error) + (r.revisar ? '<ul style="margin:6px 0 0 18px;color:#072E43;font-weight:500">' + r.revisar.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="btn" data-act="cfg-force" role="button" tabindex="0" style="margin-top:10px">Entendido, guardar igual</div>' : '');
@@ -5782,6 +5857,9 @@ var M77LOGO = {
     if (act === 'inv-open') return openInvoice();
     if (act === 'inv') return stampInvoice();
     if (act === 'cfg-save') return saveCfg(false);
+    if (act === 'cs-save') return csSave(t);
+    if (act === 'cs-ok') return saveCfg(false);
+    if (act === 'cs-no') { var dq = t.closest('details.cs'); $('.cs-q', dq).hidden = true; $('[data-act="cs-save"]', dq).hidden = false; return; }
     if (act === 'gc-ok') return gcOk(t.getAttribute('data-id'));
     if (act === 'gc-no') return gcNo(t.getAttribute('data-id'));
     if (act === 'gc-find') return gcFind();
@@ -5809,6 +5887,7 @@ var M77LOGO = {
     if (act === 'turn-now') return giveTurn('now');
     if (act === 'turn-at') return giveTurn(($('#turn-at') || {}).value || '');
     if (act === 'turn-end') return endTurn(t.getAttribute('data-tid'));
+    if (act === 'bday-fichas') { closeOv(); location.hash = '#fotos'; return; }
     if (act === 'turn-try') return turnTry(t.getAttribute('data-tid'));
     if (act === 'turn-win') return turnWin(t.getAttribute('data-tid'), +t.getAttribute('data-id'));
     if (act === 'vf') { VF = t.getAttribute('data-v'); return renderAdsVids(sec('panel')); }
@@ -6020,7 +6099,7 @@ var M77LOGO = {
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 <script>/* se actualiza sola: si publicamos una versión nueva, la carga al volver a la app (nunca con una hoja abierta o escribiendo) */
-window.M77BUILD='fe7d6de37d3d';(function(){if(location.protocol==='file:')return;var busy=0;function libre(){var a=document.activeElement;return !document.querySelector('.ov:not([hidden])')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+window.M77BUILD='7b17f3d79948';(function(){if(location.protocol==='file:')return;var busy=0;function libre(){var a=document.activeElement;return !document.querySelector('.ov:not([hidden])')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
 function chk(){if(busy||document.hidden)return;busy=1;fetch('version.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;if(j&&j.v&&j.v!==window.M77BUILD&&libre()){var k='m77upd';try{if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v)}catch(e){}location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){busy=0})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,180000);setTimeout(chk,8000)})();</script>
 </body></html>
